@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机音频恢复工具</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --text-color: #2b2d42;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        h1 {
+            color: var(--text-color);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: 700;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .input-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+        
+        .phone-selector-container {
+            position: relative;
+        }
+        
+        .selected-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .selected-option:hover {
+            border-color: #93c5fd;
+        }
+        
+        .options-container {
+            position: absolute;
+            width: 100%;
+            margin-top: 0.25rem;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            overflow: hidden;
+            opacity: 0;
+            transform: scale(0.95);
+            transform-origin: top;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .phone-selector-container.open .options-container {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        
+        .phone-selector-container.open .selected-option .arrow-icon {
+            transform: rotate(180deg);
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        .option-item:hover {
+            background-color: #eff6ff;
+        }
+        
+        .option-item.selected {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .option-item.selected .brand-icon {
+            background-color: white !important;
+        }
+        
+        .option-item.selected svg {
+            fill: #3b82f6;
+        }
+        
+        .brand-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            margin-right: 0.75rem;
+            background-color: #eff6ff;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.8);
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(72, 149, 239, 0.2);
+            background: white;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0));
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .btn:hover::after {
+            transform: translateX(100%);
+        }
+        .status {
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            font-weight: 500;
+            text-align: center;
+            padding: 0.8rem 1rem;
+            background: rgba(255,255,255,0.9);
+            border-radius: var(--border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent-color);
+        }
+        .progress-container {
+            margin: 20px 0;
+        }
+        .progress-container {
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: rgba(0,0,0,0.05);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                to right,
+                rgba(255,255,255,0.2) 0%,
+                rgba(255,255,255,0.8) 50%,
+                rgba(255,255,255,0.2) 100%
+            );
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-success {
+            background: linear-gradient(to right, #3cd070, #4ce895);
+        }
+        
+        #progressText {
+            font-size: 0.85rem;
+            color: #666;
+            text-align: center;
+            font-weight: 500;
+        }
+        .data-log {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            background: rgba(255,255,255,0.9);
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            box-shadow: 
+                inset 0 1px 3px rgba(0,0,0,0.05),
+                0 2px 15px rgba(0,0,0,0.05);
+            color: #333;
+        }
+        
+        .data-log::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .data-log::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.03);
+            border-radius: 10px;
+            margin: 5px 0;
+        }
+        
+        .data-log::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        
+        .data-log::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.25);
+        }
+        
+        .data-log br {
+            display: block;
+            content: "";
+            margin-bottom: 0.5rem;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 0.8rem 1.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid rgba(67, 97, 238, 0.2);
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.8);
+        }
+        
+        .back-link:hover {
+            background: rgba(67, 97, 238, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 10px rgba(67, 97, 238, 0.1);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            text-align: center;
+            transform: scale(0.95);
+            animation: modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .modal-title {
+            color: #e63946;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        .modal-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(to right, #e63946, #f72545);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4);
+        }
+        
+        .modal-btn:active {
+            transform: translateY(0);
+        }
+        
+        .modal-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0));
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-btn:hover::after {
+            transform: translateX(100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>手机音频恢复工具</h1>
+        
+        <div class="input-group">
+            <label for="wechat-account">IMEI号</label>
+            <input type="text" id="wechat-account" placeholder="请输入您的IMEI号">
+        </div>
+
+        <div class="input-group">
+            <label class="block mb-3 text-lg font-medium text-gray-800">手机型号 <span class="text-sm text-blue-500">(必选)</span></label>
+            
+            <div class="relative">
+                <div class="phone-selector-container">
+                    <div class="selected-option flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl shadow-sm cursor-pointer transition-all hover:border-blue-300">
+                        <span class="text-gray-500">请选择您的手机型号</span>
+                        <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center transition-transform duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="options-container absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden transition-all duration-300 opacity-0 scale-95 origin-top">
+                        <div class="option-item p-4 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="iphone">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#3b82f6"><path d="M18.71 19.5c-.83 1.24-1.85 1.82-3.05 1.82-1.59 0-2.05-.86-4.06-.86-2.02 0-2.53.86-4.06.86-1.2 0-2.22-.58-3.05-1.82C3.04 17.55 2.01 12.86 2.01 12.03c0-.84.45-1.48 1.3-1.48.66 0 1.13.45 1.39.92.25.47.48.93.93.93.45 0 .68-.47.94-.93.26-.47.6-.92 1.13-.92.53 0 .87.45 1.13.92.26.47.49.93.94.93.45 0 .68-.47.94-.93.26-.47.6-.92 1.13-.92.53 0 .87.45 1.13.92.26.47.49.93.94.93.45 0 .68-.47.93-.93.26-.47.73-.92 1.39-.92.85 0 1.3.64 1.3 1.48 0 .83-1.05 5.52-1.7 7.47zM13.38 5.5c0 1.41-1.04 2.55-2.33 2.55-1.28 0-2.33-1.14-2.33-2.55 0-1.41 1.04-2.55 2.33-2.55 1.29 0 2.33 1.14 2.33 2.55z"/></svg>
+                            </div>
+                            <span>iPhone</span>
+                        </div>
+                        <div class="option-item p-4 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="huawei">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-red-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#ef4444"><path d="M4 4v16h16V4H4zm2 2h12v12H6V6zm5 2v8h2V8h-2z"/></svg>
+                            </div>
+                            <span>华为</span>
+                        </div>
+                        <div class="option-item p-4 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="xiaomi">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-orange-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#f97316"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            </div>
+                            <span>小米</span>
+                        </div>
+                        <div class="option-item p-4 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="oppo">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-green-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#10b981"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            </div>
+                            <span>OPPO</span>
+                        </div>
+                        <div class="option-item p-4 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="vivo">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-purple-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#8b5cf6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            </div>
+                            <span>vivo</span>
+                        </div>
+                        <div class="option-item p-4 border-b border-gray-100 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="samsung">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-blue-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#3b82f6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            </div>
+                            <span>三星</span>
+                        </div>
+                        <div class="option-item p-4 hover:bg-blue-50 transition-colors cursor-pointer flex items-center" data-value="other">
+                            <div class="brand-icon w-6 h-6 mr-3 bg-gray-100 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#6b7280"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                            </div>
+                            <span>其他</span>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="phone-model" name="phone-model" value="">
+            </div>
+        </div>
+        
+        <button class="btn" id="startBtn">开始恢复</button>
+        
+        <div id="statusContainer" style="display: none;">
+            <div class="status" id="statusText"></div>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                <div id="progressText"></div>
+            </div>
+            
+            <div class="data-log" id="dataLog"></div>
+        </div>
+        
+        <a href="index.html" class="back-link">← 返回数据恢复主页</a>
+    </div>
+    
+    <!-- 错误提示弹窗 -->
+    <div class="modal-overlay" id="errorModal">
+        <div class="modal-content">
+            <h2 class="modal-title">数据恢复失败</h2>
+            <p style="color: black;">数据损坏严重，无法进行修复。</p>
+            <p style="color: black;">需要专业的技术人员协助，请联系淘宝客服。</p>
+            <button class="modal-btn" id="closeModal">确定</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 手机型号选择器逻辑
+            const phoneSelector = document.querySelector('.phone-selector-container');
+            const selectedOption = phoneSelector.querySelector('.selected-option');
+            const optionsContainer = phoneSelector.querySelector('.options-container');
+            const options = phoneSelector.querySelectorAll('.option-item');
+            const hiddenInput = document.getElementById('phone-model');
+            
+            selectedOption.addEventListener('click', function() {
+                phoneSelector.classList.toggle('open');
+            });
+            
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    const value = this.getAttribute('data-value');
+                    const text = this.querySelector('span').textContent;
+                    
+                    // 更新显示
+                    selectedOption.querySelector('span').textContent = text;
+                    hiddenInput.value = value;
+                    
+                    // 更新选中状态
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    // 关闭下拉框
+                    phoneSelector.classList.remove('open');
+                });
+            });
+            
+            // 点击外部关闭下拉框
+            document.addEventListener('click', function(e) {
+                if (!phoneSelector.contains(e.target)) {
+                    phoneSelector.classList.remove('open');
+                }
+            });
+
+            const startBtn = document.getElementById('startBtn');
+            const statusContainer = document.getElementById('statusContainer');
+            const statusText = document.getElementById('statusText');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const dataLog = document.getElementById('dataLog');
+            const errorModal = document.getElementById('errorModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            
+            startBtn.addEventListener('click', function() {
+                const account = document.getElementById('wechat-account').value;
+                const phoneModel = document.getElementById('phone-model').value;
+                if (!account) {
+                    alert('请输入IMEI号后再进行操作');
+                    return;
+                }
+                if (!phoneModel) {
+                    alert('请选择您的手机型号');
+                    return;
+                }
+                
+                // 授权码验证
+                const authCode = prompt('请输入授权码：');
+                if (!authCode) return;
+                
+                // 预定义授权码列表
+                const predefinedCodes = [
+                    "P25A-8XT4-7JXM-2W4X", "79W6-FF8Y-K29C-XURR", "LLBB-D7QE-OV5H-VT0V",
+                    "YIS1-XKGI-8EFD-6SAC", "ZUW8-HU2G-GX1R-2D8T", "2QY5-ZB8H-X1HG-U8PX",
+                    "7FLW-UI4B-EGI9-4EA4", "FY0E-WKRF-1GBK-4OF2", "38KB-5K8X-TU7Z-SQ4Q",
+                    "B54V-ZQXF-Y5NZ-VEQF", "YQEL-WMO9-TLGA-Y5OX", "EKW9-2D5A-DGI7-T642",
+                    "1DLR-2CUR-KLXB-LIGH", "1VAO-DLC6-SEY1-EF6W", "R65P-LIP0-M68J-Y5PJ",
+                    "KDGI-ZGC0-E0X5-L6CL", "7P93-V044-BDNU-TQ75", "DZWJ-K2SZ-BA44-JSTP",
+                    "TFJV-6SKH-WTS2-3TRY", "6AH0-3BNN-DCGF-M945"
+                ].map(code => code.replace(/\s+/g, '').toUpperCase());
+                
+                // 标准化输入的授权码
+                const normalizedAuthCode = authCode.replace(/\s+/g, '').toUpperCase();
+                
+                // 首先检查预定义授权码
+                if (predefinedCodes.includes(normalizedAuthCode)) {
+                    // 确保状态容器可见
+                    statusContainer.style.display = 'block';
+                    // 重置进度条和日志
+                    progressBar.style.width = '0%';
+                    progressBar.className = 'progress';
+                    dataLog.innerHTML = '';
+                    // 禁用按钮防止重复点击
+                    startBtn.disabled = true;
+                    // 延迟执行以确保UI更新
+                    setTimeout(function() {
+                        statusText.textContent = '连接数据中...';
+                        simulateProgress(10, 50, function() {
+                            progressBar.classList.add('progress-success');
+                            progressText.textContent = '连接成功';
+                            
+                            // 第二阶段：读取数据
+                            setTimeout(function() {
+                                progressBar.classList.remove('progress-success');
+                                progressBar.style.width = '0%';
+                                statusText.textContent = '读取数据中...';
+                                progressText.textContent = '';
+                                
+                                simulateProgress(20, 90, function() {
+                                    progressBar.classList.add('progress-success');
+                                    progressText.textContent = '读取成功';
+                                    
+                                    // 第三阶段：修复数据
+                                    setTimeout(function() {
+                                        statusText.textContent = '数据正在修复...';
+                                        simulateDataRepair();
+                                    }, 2000);
+                                });
+                            }, 2000);
+                        });
+                    }, 100);
+                    return;
+                }
+                
+                // 检查本地存储中的授权码
+                const savedCodes = localStorage.getItem('licenseCodes');
+                if (!savedCodes) {
+                    alert('系统中没有授权码，请先生成授权码');
+                    return;
+                }
+                
+                const codes = JSON.parse(savedCodes);
+                const codeObj = codes.find(c => c.code === authCode);
+                
+                if (!codeObj) {
+                    alert('授权码无效！');
+                    return;
+                }
+                
+                if (codeObj.status === 'used') {
+                    alert('该授权码已被使用！');
+                    return;
+                }
+                
+                // 标记为已使用
+                codeObj.status = 'used';
+                codeObj.usedAt = new Date().toISOString();
+                localStorage.setItem('licenseCodes', JSON.stringify(codes));
+                
+                startBtn.disabled = true;
+                statusContainer.style.display = 'block';
+                
+                // 第一阶段：连接数据
+                statusText.textContent = '连接数据中...';
+                simulateProgress(10, 50, function() {
+                    progressBar.classList.add('progress-success');
+                    progressText.textContent = '连接成功';
+                    
+                    // 第二阶段：读取数据
+                    setTimeout(function() {
+                        progressBar.classList.remove('progress-success');
+                        progressBar.style.width = '0%';
+                        statusText.textContent = '读取数据中...';
+                        progressText.textContent = '';
+                        
+                        simulateProgress(20, 90, function() {
+                            progressBar.classList.add('progress-success');
+                            progressText.textContent = '读取成功';
+                            
+                            // 第三阶段：修复数据
+                            setTimeout(function() {
+                                statusText.textContent = '数据正在修复...';
+                                simulateDataRepair();
+                            }, 2000);
+                        });
+                    }, 2000);
+                });
+            });
+            
+            function simulateProgress(minSec, maxSec, callback) {
+                const duration = (Math.random() * (maxSec - minSec) + minSec) * 1000;
+                const startTime = Date.now();
+                const endTime = startTime + duration;
+                
+                function updateProgress() {
+                    const now = Date.now();
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    progressBar.style.width = (progress * 100) + '%';
+                    
+                    if (now < endTime) {
+                        requestAnimationFrame(updateProgress);
+                    } else {
+                        progressBar.style.width = '100%';
+                        callback();
+                    }
+                }
+                
+                updateProgress();
+            }
+            
+            function simulateDataRepair() {
+                const lines = Math.floor(Math.random() * 901) + 100; // 100-1000条
+                let count = 0;
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/~';
+                
+                function addLine() {
+                    // 定义修复阶段名称
+                    const stages = [
+                        "扫描数据库结构",
+                        "解析数据块",
+                        "验证数据完整性",
+                        "重建索引",
+                        "修复损坏记录",
+                        "优化存储"
+                    ];
+                    const stage = stages[Math.floor(Math.random() * stages.length)];
+                    
+                    // 生成乱码内容
+                    let line = '';
+                    const lineLength = Math.floor(Math.random() * 50) + 30;
+                    for (let i = 0; i < lineLength; i++) {
+                        line += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    
+                    // 添加序号和样式
+                    dataLog.innerHTML += `#${count} 阶段:${stage} | ${line}<br>`;
+                    dataLog.scrollTop = dataLog.scrollHeight;
+                    
+                    count++;
+                    if (count < lines && (count <= 600 || Math.random() > 0.3)) {
+                        setTimeout(addLine, Math.random() * 200 + 50);
+                    } else {
+                        setTimeout(showErrorModal, 1000);
+                    }
+                }
+                
+                addLine();
+            }
+            
+            function showErrorModal() {
+                errorModal.style.display = 'flex';
+            }
+            
+            closeModalBtn.addEventListener('click', function() {
+                errorModal.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

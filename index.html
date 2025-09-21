@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手机数据恢复中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        /* 浮窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        .modal-section {
+            margin-bottom: 20px;
+        }
+        .modal-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        .modal-list {
+            list-style: none;
+        }
+        .modal-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+            color: #34495e;
+        }
+        .modal-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .modal-action-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .modal-action-btn:hover {
+            background-color: #8e44ad;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .recovery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .recovery-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+        .recovery-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        .recovery-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+        .recovery-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .recovery-desc {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+        @media (max-width: 768px) {
+            .recovery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>手机数据恢复中心</h1>
+            <p class="subtitle">专业恢复您丢失的各类手机数据</p>
+        </header>
+
+        <div class="recovery-grid">
+            <!-- 微信记录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">💬</div>
+                <h3 class="recovery-title">微信记录恢复</h3>
+                <p class="recovery-desc">恢复已删除的微信聊天记录、图片和文件</p>
+                <a href="wechat-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- QQ记录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">👥</div>
+                <h3 class="recovery-title">QQ记录恢复</h3>
+                <p class="recovery-desc">找回丢失的QQ聊天记录和文件</p>
+                <a href="QQ-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 抖音记录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">🎵</div>
+                <h3 class="recovery-title">抖音记录恢复</h3>
+                <p class="recovery-desc">恢复已删除的抖音视频和互动记录</p>
+                <a href="douyin-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 通讯录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">📇</div>
+                <h3 class="recovery-title">通讯录恢复</h3>
+                <p class="recovery-desc">找回丢失的联系人信息</p>
+                <a href="contacts-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 通话记录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">📞</div>
+                <h3 class="recovery-title">通话记录恢复</h3>
+                <p class="recovery-desc">恢复已删除的通话记录</p>
+                <a href="tonghua-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 短信 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">📱</div>
+                <h3 class="recovery-title">短信恢复</h3>
+                <p class="recovery-desc">找回已删除的短信内容</p>
+                <a href="duanxin-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 手机图片视频 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">📷</div>
+                <h3 class="recovery-title">手机图片视频恢复</h3>
+                <p class="recovery-desc">恢复误删的照片和视频</p>
+                <a href="tupianshipin-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 手机音频 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">🎵</div>
+                <h3 class="recovery-title">手机音频恢复</h3>
+                <p class="recovery-desc">恢复丢失的录音和音乐文件</p>
+                <a href="yinpin-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 手机文件 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">📁</div>
+                <h3 class="recovery-title">手机文件恢复</h3>
+                <p class="recovery-desc">恢复误删的文档、压缩包等文件</p>
+                <a href="wenjian-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- 备忘录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">📝</div>
+                <h3 class="recovery-title">备忘录恢复</h3>
+                <p class="recovery-desc">找回丢失的备忘录内容</p>
+                <a href="notes-recovery.html" class="btn">开始恢复</a>
+            </div>
+
+            <!-- WhatsApp记录 -->
+            <div class="recovery-card">
+                <div class="recovery-icon">💬</div>
+                <h3 class="recovery-title">WhatsApp记录恢复</h3>
+                <p class="recovery-desc">恢复已删除的WhatsApp聊天记录和媒体文件</p>
+                <a href="whatsapp.html" class="btn">开始恢复</a>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 手机数据恢复中心 | 专业数据恢复服务</p>
+        </footer>
+    </div>
+    <!-- 浮窗HTML结构 -->
+    <div class="modal-overlay" id="recoveryModal">
+        <div class="modal-content">
+            <span class="modal-close" id="closeModal">&times;</span>
+            <h2 id="modalTitle">服务介绍</h2>
+            
+            <div id="modalContent">
+                <!-- 内容将通过JavaScript动态填充 -->
+            </div>
+            
+            <button class="modal-action-btn" id="startAction">进入操作</button>
+        </div>
+    </div>
+
+    <script>
+        // 浮窗交互逻辑
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('recoveryModal');
+            const closeBtn = document.getElementById('closeModal');
+            const startBtns = document.querySelectorAll('.btn');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            // 各服务的内容定义
+            const serviceContents = {
+                '微信记录恢复': {
+                    title: '微信记录恢复服务',
+                    services: [
+                        '微信聊天记录恢复',
+                        '微信图片和视频恢复',
+                        '微信语音消息恢复',
+                        '微信文件恢复',
+                        '微信表情包恢复',
+                        '微信收藏内容恢复'
+                    ],
+                    process: [
+                        '连接设备并检测微信数据',
+                        '扫描删除的微信记录',
+                        '预览可恢复的聊天内容',
+                        '选择需要恢复的记录',
+                        '安全恢复到设备或电脑'
+                    ]
+                },
+                'QQ记录恢复': {
+                    title: 'QQ记录恢复服务',
+                    services: [
+                        'QQ聊天记录恢复',
+                        'QQ图片和视频恢复',
+                        'QQ文件恢复',
+                        'QQ群聊记录恢复',
+                        'QQ空间动态恢复'
+                    ],
+                    process: [
+                        '连接设备并检测QQ数据',
+                        '扫描删除的QQ记录',
+                        '预览可恢复的聊天内容',
+                        '选择需要恢复的记录',
+                        '安全恢复到设备'
+                    ]
+                },
+                '抖音记录恢复': {
+                    title: '抖音记录恢复服务',
+                    services: [
+                        '抖音视频恢复（包括已删除的视频）',
+                        '抖音评论和回复恢复',
+                        '抖音私信记录恢复',
+                        '抖音点赞和收藏恢复',
+                        '抖音直播互动记录恢复',
+                        '抖音搜索历史恢复'
+                    ],
+                    process: [
+                        '连接设备并检测抖音数据',
+                        '深度扫描删除的抖音记录',
+                        '分类预览可恢复的内容',
+                        '选择需要恢复的记录类型',
+                        '安全导出到设备或电脑'
+                    ]
+                },
+                // 其他服务的定义...
+                '通讯录恢复': {
+                    title: '通讯录恢复服务',
+                    services: [
+                        '手机联系人恢复',
+                        'SIM卡联系人恢复',
+                        '社交账号联系人恢复',
+                        '联系人分组恢复',
+                        '联系人备注恢复'
+                    ],
+                    process: [
+                        '连接设备并检测通讯录数据',
+                        '扫描删除的联系人信息',
+                        '预览可恢复的联系人',
+                        '选择需要恢复的联系人',
+                        '安全恢复到设备通讯录'
+                    ]
+                },
+                '通话记录恢复': {
+                    title: '通话记录恢复服务',
+                    services: [
+                        '已接来电记录恢复',
+                        '未接来电记录恢复',
+                        '已拨电话记录恢复',
+                        '通话时长记录恢复',
+                        '通话时间记录恢复'
+                    ],
+                    process: [
+                        '连接设备并检测通话数据',
+                        '扫描删除的通话记录',
+                        '预览可恢复的通话记录',
+                        '选择需要恢复的记录',
+                        '安全恢复到设备'
+                    ]
+                },
+                '短信恢复': {
+                    title: '短信恢复服务',
+                    services: [
+                        '已发送短信恢复',
+                        '已接收短信恢复',
+                        '草稿箱短信恢复',
+                        '彩信内容恢复',
+                        '短信附件恢复'
+                    ],
+                    process: [
+                        '连接设备并检测短信数据',
+                        '扫描删除的短信内容',
+                        '预览可恢复的短信',
+                        '选择需要恢复的短信',
+                        '安全恢复到设备'
+                    ]
+                },
+                '手机图片视频恢复': {
+                    title: '手机图片视频恢复服务',
+                    services: [
+                        '相机照片恢复',
+                        '截图恢复',
+                        '下载图片恢复',
+                        '视频文件恢复',
+                        '社交媒体图片恢复'
+                    ],
+                    process: [
+                        '连接设备并检测媒体数据',
+                        '扫描删除的图片和视频',
+                        '预览可恢复的媒体文件',
+                        '选择需要恢复的文件',
+                        '安全保存到设备或电脑'
+                    ]
+                },
+                '手机音频恢复': {
+                    title: '手机音频恢复服务',
+                    services: [
+                        '录音文件恢复',
+                        '音乐文件恢复',
+                        '语音备忘录恢复',
+                        '通话录音恢复',
+                        '音频消息恢复'
+                    ],
+                    process: [
+                        '连接设备并检测音频数据',
+                        '扫描删除的音频文件',
+                        '预览可恢复的音频',
+                        '选择需要恢复的文件',
+                        '安全保存到设备'
+                    ]
+                },
+                '手机文件恢复': {
+                    title: '手机文件恢复服务',
+                    services: [
+                        '文档文件恢复',
+                        '压缩包恢复',
+                        'PDF文件恢复',
+                        '电子书恢复',
+                        '其他文件恢复'
+                    ],
+                    process: [
+                        '连接设备并检测文件数据',
+                        '扫描删除的文件',
+                        '预览可恢复的文件',
+                        '选择需要恢复的文件',
+                        '安全保存到设备或电脑'
+                    ]
+                },
+                '备忘录恢复': {
+                    title: '备忘录恢复服务',
+                    services: [
+                        '文本备忘录恢复',
+                        '带图片备忘录恢复',
+                        '语音备忘录恢复',
+                        '待办事项恢复',
+                        '重要笔记恢复'
+                    ],
+                    process: [
+                        '连接设备并检测备忘录数据',
+                        '扫描删除的备忘录内容',
+                        '预览可恢复的备忘录',
+                        '选择需要恢复的内容',
+                        '安全恢复到设备'
+                    ]
+                },
+                'WhatsApp记录恢复': {
+                    title: 'WhatsApp记录恢复服务',
+                    services: [
+                        'WhatsApp聊天记录恢复',
+                        'WhatsApp图片和视频恢复',
+                        'WhatsApp语音消息恢复',
+                        'WhatsApp文件恢复',
+                        'WhatsApp状态恢复',
+                        'WhatsApp通话记录恢复'
+                    ],
+                    process: [
+                        '连接设备并检测WhatsApp数据',
+                        '扫描删除的WhatsApp记录',
+                        '预览可恢复的聊天内容',
+                        '选择需要恢复的记录',
+                        '安全恢复到设备或电脑'
+                    ]
+                }
+            };
+
+            // 点击恢复按钮显示对应浮窗内容
+            startBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const serviceName = this.parentElement.querySelector('.recovery-title').textContent;
+                    showModalContent(serviceName);
+                    modal.style.display = 'flex';
+                });
+            });
+            
+            // 显示对应服务内容的函数
+            function showModalContent(serviceName) {
+                const content = serviceContents[serviceName] || {
+                    title: '服务介绍',
+                    services: ['暂无详细服务内容'],
+                    process: ['暂无详细流程']
+                };
+                
+                modalTitle.textContent = content.title;
+                
+                let html = `
+                    <div class="modal-section">
+                        <h3>服务内容</h3>
+                        <ul class="modal-list">
+                            ${content.services.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="modal-section">
+                        <h3>恢复流程</h3>
+                        <ul class="modal-list">
+                            ${content.process.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                modalContent.innerHTML = html;
+            }
+            
+            // 关闭浮窗
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            // 点击浮窗外部关闭
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // 进入操作按钮
+            document.getElementById('startAction').addEventListener('click', function() {
+                const currentService = modalTitle.textContent.replace('服务', '').trim();
+                const serviceMap = {
+                    '微信记录恢复': 'wechat-recovery.html',
+                    'QQ记录恢复': 'QQ-recovery.html',
+                    '抖音记录恢复': 'douyin-recovery.html',
+                    '通讯录恢复': 'contacts-recovery.html',
+                    '通话记录恢复': 'tonghua-recovery.html',
+                    '短信恢复': 'duanxin-recovery.html',
+                    '手机图片视频恢复': 'tupianshipin-recovery.html',
+                    '手机音频恢复': 'yinpin-recovery.html',
+                    '手机文件恢复': 'wenjian-recovery.html',
+                    '备忘录恢复': 'beiwanglu-recovery.html',
+                    'WhatsApp记录恢复': 'Whatsapp.html'
+                };
+                
+                if (serviceMap[currentService]) {
+                    window.location.href = serviceMap[currentService];
+                } else {
+                    window.location.href = `${currentService.toLowerCase().replace(/\s+/g, '-')}.html`;
+                }
+                modal.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
